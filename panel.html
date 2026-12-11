@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Panel de tráfico · Gasolina Barata Hoy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:#f4f6fb;color:#0f172a}
+.viz-root{--surface-1:#fff;--text-primary:#0f172a;--text-secondary:#64748b;--grid:#e8ecf3;--series-1:#257de0;--series-2:#f47230}
+header{background:#0b1f33;color:#fff;padding:22px 0 70px}.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}header p{margin:4px 0 0;color:#94a3b8;font-size:.9rem}header a{color:#cbd5e1}
+.aviso{margin:14px 0 0 !important;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:14px;padding:14px 18px;margin:0 0 18px}
+.aviso.demo{background:#fef3c7;border-color:#fcd34d;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:-50px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px -14px rgba(15,23,42,.25)}
+.kpi span{display:block;color:var(--text-secondary);font-size:.8rem;font-weight:600}.kpi b{display:block;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.kpi small{color:var(--text-secondary)}.kpi.dinero b{color:#15803d}
+.caja{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:18px 20px;margin-top:18px}
+.caja h2{margin:0 0 2px;font-size:1.1rem}.caja .nota{color:var(--text-secondary);font-size:.82rem;margin:0 0 10px}
+.leyenda{display:flex;gap:16px;font-size:.85rem;color:var(--text-secondary);margin-bottom:6px}.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#graf{position:relative}#graf svg{display:block;width:100%;height:auto;overflow:visible}
+#tip{position:absolute;pointer-events:none;background:#0f172a;color:#fff;border-radius:10px;padding:8px 11px;font-size:.82rem;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.dos{display:grid;grid-template-columns:2fr 1fr;gap:18px}@media(max-width:760px){.dos{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid #eef1f6;text-align:left;font-size:.88rem}
+th{color:var(--text-secondary);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td .b{height:6px;border-radius:3px;background:var(--series-1);margin-top:4px;opacity:.75}
+details summary{cursor:pointer;color:#2563eb;font-size:.85rem;margin-top:8px}
+label{font-size:.8rem;color:var(--text-secondary)}input[type=number]{width:62px;font:inherit;border:1px solid #d6dbe6;border-radius:8px;padding:2px 6px}
+footer{color:var(--text-secondary);font-size:.8rem;margin:28px 0}
+</style></head>
+<body class="viz-root">
+<header><div class="wrap"><h1>📊 Panel de tráfico</h1><p id="sub">Cargando…</p><div id="avisos"></div></div></header>
+<main class="wrap">
+
+  <div class="kpis" id="kpis"></div>
+  <section class="caja"><h2>Visitas por día, últimos 30 días</h2>
+    <p class="nota">Cada barra es un día: la parte azul son visitas que llegan desde Google; la naranja, el resto.</p>
+    <div class="leyenda"><span><i style="background:var(--series-1)"></i>Desde Google</span><span><i style="background:var(--series-2)"></i>Otras fuentes</span></div>
+    <div id="graf"><div id="tip"></div></div>
+    <details><summary>Ver los datos en tabla</summary><table id="tdias"></table></details>
+  </section>
+  <div class="dos">
+    <section class="caja"><h2>Páginas más visitadas</h2><p class="nota">Últimos 30 días</p><table id="tpag"></table></section>
+    <div>
+      <section class="caja"><h2>De dónde llegan</h2><p class="nota">Últimos 30 días</p><table id="tref"></table></section>
+      <section class="caja"><h2>Países</h2><p class="nota">Últimos 30 días</p><table id="tpais"></table></section>
+    </div>
+  </div>
+  <section class="caja"><h2>Ingresos estimados con anuncios</h2>
+    <p class="nota">Estimación, no ingresos reales: visitas de los últimos 7 días × lo que paga AdSense por cada 1.000 visitas.
+      <label>Pago por 1.000 visitas (USD): <input type="number" id="rpm" value="3" min="0" step="0.5"></label></p>
+    <div class="kpis" style="margin-top:0" id="ingresos"></div>
+  </section>
+  <footer>Se actualiza solo cada hora. Visitas contadas con GoatCounter (sin cookies). Esta página no aparece en Google.</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},fmt=function(n){return Math.round(n).toLocaleString('es-MX')},usd=function(n){return '$'+n.toLocaleString('es-MX',{maximumFractionDigits:n<100?2:0})};
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fecha(s){var p=s.split('-');return (+p[2])+' '+MES[p[1]-1]}
+var demo=/demo/.test(location.search);
+function ejemplo(){var d=[],h=new Date();for(var i=29;i>=0;i--){var x=new Date(h-i*864e5),g=Math.round(8*Math.pow(1.17,29-i)),o=Math.round(g*0.18+5);d.push({d:x.toISOString().slice(0,10),total:g+o,google:g})}
+  return {configurado:true,generado:new Date().toISOString(),paginas:818,dias:d,paginas_top:[{ruta:'/mexico/jalisco/guadalajara/',n:410},{ruta:'/mexico/ciudad-de-mexico/iztapalapa/',n:288},{ruta:'/mexico/nuevo-leon/monterrey/',n:251},{ruta:'/mexico/',n:190},{ruta:'/',n:120}],
+  referentes:[{nombre:'Google',n:2900},{nombre:'Directo / desconocido',n:420},{nombre:'Bing',n:60}],paises:[{nombre:'Mexico',n:3200},{nombre:'United States',n:150}]}}
+(demo?Promise.resolve(ejemplo()):fetch('datos.json?'+Date.now()).then(function(r){return r.json()})).then(pintar).catch(function(){$('sub').textContent='No se pudieron cargar los datos.'});
+
+function pintar(D){
+  var av='';
+  if(demo) av+='<div class="aviso demo">⚠️ DATOS DE EJEMPLO inventados para ver cómo queda el panel. Quita «?demo» de la dirección para ver los reales.</div>';
+  $('sub').innerHTML='Gasolina Barata Hoy · actualizado '+new Date(D.generado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})+' · <a href="/">ver la web</a>';
+  if(!D.configurado){ $('avisos').innerHTML=av+'<div class="aviso">El contador de visitas todavía no está conectado. Cuando lo esté, aquí aparecerán las visitas.</div>';
+    $('kpis').innerHTML=kpi('Páginas publicadas',fmt(D.paginas||0),'en Google cuando las indexe');return}
+  if(D.error){ $('avisos').innerHTML=av+'<div class="aviso">No se pudieron leer las estadísticas: '+D.error.replace(/</g,'&lt;')+'</div>';return}
+  $('avisos').innerHTML=av;
+  var d=D.dias,hoy=d[d.length-1],sum=function(a,k){return a.reduce(function(s,x){return s+x[k]},0)},u7=d.slice(-7),t30=sum(d,'total'),g30=sum(d,'google');
+  $('kpis').innerHTML=kpi('Visitas hoy',fmt(hoy.total),fmt(hoy.google)+' desde Google')+kpi('Últimos 7 días',fmt(sum(u7,'total')),fmt(sum(u7,'google'))+' desde Google')
+    +kpi('Últimos 30 días',fmt(t30),(t30?Math.round(100*g30/t30):0)+'% desde Google')+kpi('Páginas publicadas',fmt(D.paginas||0),'ciudades, estados y país');
+  grafica(d);
+  $('tdias').innerHTML='<tr><th>Día</th><th class=n>Google</th><th class=n>Otras</th><th class=n>Total</th></tr>'+d.slice().reverse().map(function(x){return '<tr><td>'+fecha(x.d)+'</td><td class=n>'+fmt(x.google)+'</td><td class=n>'+fmt(x.total-x.google)+'</td><td class=n>'+fmt(x.total)+'</td></tr>'}).join('');
+  lista('tpag',D.paginas_top,function(x){return '<a href="'+x.ruta+'" target=_blank>'+nombre(x.ruta)+'</a>'});
+  lista('tref',D.referentes,function(x){return esc(x.nombre)});lista('tpais',D.paises,function(x){return esc(x.nombre)});
+  function ingresos(){var rpm=+$('rpm').value||0,dia=sum(u7,'total')/7*rpm/1000;
+    $('ingresos').innerHTML=kpi('Al día',usd(dia),'media de 7 días','dinero')+kpi('Al mes',usd(dia*30),'','dinero')+kpi('Al año',usd(dia*365),'','dinero')}
+  $('rpm').oninput=ingresos;ingresos();
+}
+function kpi(t,v,s,c){return '<div class="kpi '+(c||'')+'"><span>'+t+'</span><b>'+v+'</b><small>'+(s||'')+'</small></div>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function nombre(r){if(r==='/')return 'Portada';var p=r.split('/').filter(Boolean);return esc(p[p.length-1].replace(/-/g,' ').replace(/^./,function(c){return c.toUpperCase()}))}
+function lista(id,a,f){a=a||[];var m=Math.max.apply(null,a.map(function(x){return x.n}).concat([1]));
+  $(id).innerHTML=a.length?a.map(function(x){return '<tr><td>'+f(x)+'<div class=b style="width:'+(100*x.n/m)+'%"></div></td><td class=n>'+fmt(x.n)+'</td></tr>'}).join(''):'<tr><td>Todavía sin datos</td></tr>'}
+
+function grafica(d){
+  var W=1000,H=300,L=46,R=8,T=12,B=28,n=d.length,iw=(W-L-R)/n,bw=Math.max(4,iw*0.62);
+  var max=Math.max.apply(null,d.map(function(x){return x.total}).concat([4]));
+  var paso=Math.pow(10,Math.floor(Math.log10(max/4))),k=[1,2,5,10].find(function(m){return max/(paso*m)<=5}),st=paso*k,top=Math.ceil(max/st)*st;
+  var y=function(v){return T+(H-T-B)*(1-v/top)},s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Visitas por día, desde Google y otras fuentes">';
+  for(var v=0;v<=top;v+=st){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--grid)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="15" fill="var(--text-secondary)">'+fmt(v)+'</text>'}
+  function barra(x,y0,y1,c,redondo){var h=y0-y1;if(h<=0)return '';var r=redondo?Math.min(4,h,bw/2):0;
+    return '<path d="M'+x+','+y0+'V'+(y1+r)+(r?'Q'+x+','+y1+' '+(x+r)+','+y1+'H'+(x+bw-r)+'Q'+(x+bw)+','+y1+' '+(x+bw)+','+(y1+r):'H'+(x+bw))+'V'+y0+'Z" fill="'+c+'"/>'}
+  d.forEach(function(p,i){var x=L+i*iw+(iw-bw)/2,o=p.total-p.google,yg=y(p.google),gap=(p.google&&o)?2:0;
+    s+=barra(x,y(0),yg,'var(--series-1)',!o)+barra(x,yg-gap,y(p.total),'var(--series-2)',true);
+    if(i%5===(n-1)%5)s+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="15" fill="var(--text-secondary)">'+fecha(p.d)+'</text>';
+    s+='<rect class=hit data-i="'+i+'" x="'+(L+i*iw)+'" y="'+T+'" width="'+iw+'" height="'+(H-T-B)+'" fill="transparent"/>'});
+  var ult=d[n-1];s+='<text x="'+(L+(n-1)*iw+iw/2)+'" y="'+(y(ult.total)-6)+'" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text-primary)">'+fmt(ult.total)+'</text>';
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#cbd5e1"/></svg>';
+  var g=$('graf'),tip=$('tip');g.insertAdjacentHTML('beforeend',s);
+  g.querySelectorAll('.hit').forEach(function(h){h.addEventListener('mousemove',function(e){var p=d[+h.dataset.i],b=g.getBoundingClientRect();
+    tip.innerHTML='<b>'+fecha(p.d)+'</b><br><i style="background:var(--series-1)"></i>Google: '+fmt(p.google)+'<br><i style="background:var(--series-2)"></i>Otras: '+fmt(p.total-p.google)+'<br>Total: <b>'+fmt(p.total)+'</b>';
+    var x=e.clientX-b.left+14;if(x>b.width-160)x-=180;tip.style.left=x+'px';tip.style.top=(e.clientY-b.top-20)+'px';tip.style.opacity=1;
+    h.setAttribute('fill','rgba(15,23,42,.05)')});h.addEventListener('mouseleave',function(){tip.style.opacity=0;h.setAttribute('fill','transparent')})});
+}
+})();
+</script>
+</body></html>

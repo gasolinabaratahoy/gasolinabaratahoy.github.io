@@ -195,6 +195,9 @@ footer{background:#0b1f33;color:#94a3b8;margin-top:60px;padding:34px 0;font-size
 .flag{border-radius:4px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.pais .f .flag{width:40px;height:30px}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}th,td{padding:10px 9px}.ocultar{display:none}.cards{gap:12px}.card .big{font-size:2rem}.barra button.geo{margin-left:0}.top nav{display:none}}"""
 
+GC = os.environ.get("GOATCOUNTER", "").strip()
+CONTADOR = (f'<script data-goatcounter="https://{GC}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GC else "")
+
 LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>'
         '<rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M16 6c-3.6 5-6.5 8.4-6.5 12a6.5 6.5 0 0 0 13 0C22.5 14.4 19.6 11 16 6z" fill="#fff"/>'
@@ -232,7 +235,7 @@ def pagina(titulo_, desc, ruta, hero_html, cuerpo, extra_head="", jsonld=None):
 {hero_html}<main class=wrap>{cuerpo}</main>
 <footer><div class=wrap><b>{esc(SITIO['nombre'])}</b> · Precios publicados por cada gasolinera ante la Comisión Nacional de Energía (CNE) de México.
 Pueden cambiar durante el día: confirma en la estación antes de cargar.<br>© {dt.date.today().year} {esc(SITIO['nombre'])}</div></footer>
-<script src="/app.js" defer></script></body></html>"""
+<script src="/app.js" defer></script>{CONTADOR}</body></html>"""
 
 
 def nivel(v, lo, hi):
@@ -452,7 +455,8 @@ def generar(max_ciudades=None):
     host = SITIO["url"].split("//")[-1].split("/")[0]
     if host and not host.endswith(("github.io", "example.com")):
         escribir("CNAME", host)  # dominio propio en GitHub Pages
-    escribir("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITIO['url']}/sitemap.xml\n")
+    escribir("panel/", open(os.path.join(BASE, "panel.html"), encoding="utf-8").read())
+    escribir("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /panel/\nSitemap: {SITIO['url']}/sitemap.xml\n")
     sin = sum(1 for e in estaciones if not e["ciudad"])
     print(f"{len(estaciones)} gasolineras con precio, {len(ciudades)} ciudades posibles, {len(rank)} generadas, "
           f"{len(por_estado)} estados, {sin} gasolineras sin ciudad, {len(urls)} URLs")
