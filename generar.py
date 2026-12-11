@@ -11,7 +11,7 @@ from collections import defaultdict
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(BASE, "datos")
 SALIDA = os.path.join(BASE, "sitio")
-SITIO = {"nombre": "Gasolina Barata Hoy", "url": os.environ.get("SITIO_URL", "https://example.com").rstrip("/")}  # la URL real se pone en GitHub (variable SITIO_URL)
+SITIO = {"nombre": "Gasolina Barata Hoy", "url": (os.environ.get("SITIO_URL") or "https://example.com").rstrip("/")}  # la URL real se pone en GitHub (variable SITIO_URL)
 URL_MX = "https://publicacionexterna.azurewebsites.net/publicaciones/"
 COMB = [("regular", "Magna (regular)"), ("premium", "Premium"), ("diesel", "Diésel")]
 RANGO = (15.0, 40.0)        # precios fuera de esto se descartan como errores
