@@ -23,7 +23,20 @@ def api(codigo, token, ruta, **q):
             if e.code == 429 and intento < 2:
                 time.sleep(2)
                 continue
-            raise
+            raise RuntimeError(f"{ruta}: HTTP {e.code} {e.read()[:150].decode('utf-8', 'replace')}")
+
+
+FALLOS = []
+
+
+def opcional(codigo, token, ruta, vacio, **q):
+    """Las estadísticas secundarias no deben tumbar el panel si fallan."""
+    try:
+        return api(codigo, token, ruta, **q)
+    except Exception as e:
+        FALLOS.append(str(e)[:200])
+        print("Aviso:", e)
+        return vacio
 
 
 def es_google(nombre):
@@ -52,14 +65,14 @@ def main():
     dias = []
     for i in range(DIAS):
         d = ini + dt.timedelta(days=i)
-        refs = api(codigo, token, "stats/toprefs", start=d.isoformat(), end=(d + dt.timedelta(days=1)).isoformat(), limit=100)
+        refs = opcional(codigo, token, "stats/toprefs", {}, start=d.isoformat(), end=(d + dt.timedelta(days=1)).isoformat(), limit=100)
         google = sum(r.get("count", 0) for r in refs.get("stats", []) if es_google(r.get("name")))
         dias.append({"d": d.isoformat(), "total": por_dia.get(d.isoformat(), 0), "google": google})
-    hits = api(codigo, token, "stats/hits", limit=20, **rango)
-    refs = api(codigo, token, "stats/toprefs", limit=10, **rango)
-    locs = api(codigo, token, "stats/locations", limit=10, **rango)
+    hits = opcional(codigo, token, "stats/hits", {}, limit=20, **rango)
+    refs = opcional(codigo, token, "stats/toprefs", {}, limit=10, **rango)
+    locs = opcional(codigo, token, "stats/locations", {}, limit=10, **rango)
     info.update({
-        "configurado": True, "dias": dias,
+        "configurado": True, "dias": dias, "avisos": sorted(set(FALLOS))[:5],
         "paginas_top": [{"ruta": h.get("path"), "titulo": h.get("title"), "n": h.get("count", 0)} for h in hits.get("hits", [])],
         "referentes": [{"nombre": r.get("name") or "Directo / desconocido", "n": r.get("count", 0)} for r in refs.get("stats", [])],
         "paises": [{"nombre": l.get("name") or l.get("id"), "n": l.get("count", 0)} for l in locs.get("stats", [])],
