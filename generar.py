@@ -190,13 +190,16 @@ tr.podio:nth-child(1) .pos{background:#fbbf24;color:#78350f}tr.podio:nth-child(2
 .paises{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.pais{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:18px;color:inherit;display:block}
 .pais .f{font-size:2rem}.pais b{display:block;font-size:1.1rem;margin-top:4px}.pais span{color:#64748b;font-size:.88rem}.pais.pronto{opacity:.55}
 .pais:not(.pronto):hover{border-color:#f97316;text-decoration:none}
-.ad{min-height:100px;margin:26px 0;border-radius:14px}
+.ad{min-height:100px;margin:26px 0;border-radius:14px}.ad:empty{display:none}
 footer{background:#0b1f33;color:#94a3b8;margin-top:60px;padding:34px 0;font-size:.86rem}footer b{color:#fff}
 .flag{border-radius:4px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.pais .f .flag{width:40px;height:30px}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}th,td{padding:10px 9px}.ocultar{display:none}.cards{gap:12px}.card .big{font-size:2rem}.barra button.geo{margin-left:0}.top nav{display:none}}"""
 
 GC = os.environ.get("GOATCOUNTER", "").strip()
 CONTADOR = (f'<script data-goatcounter="https://{GC}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GC else "")
+
+ADS = os.environ.get("ADSENSE_CLIENT", "").strip()  # p. ej. ca-pub-1234567890123456 (variable de GitHub)
+ADS_HEAD = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>' if ADS else "")
 
 LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>'
@@ -230,7 +233,7 @@ def pagina(titulo_, desc, ruta, hero_html, cuerpo, extra_head="", jsonld=None):
 <link rel="icon" href="data:image/svg+xml,{LOGO.replace('"', "'").replace('#', '%23')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/estilo.css">{extra_head}{ld}</head>
+<link rel="stylesheet" href="/estilo.css">{ADS_HEAD}{extra_head}{ld}</head>
 <body><header class=top><div class=wrap><a class=logo href="/">{LOGO}<span>Gasolina<b>Barata</b>Hoy</span></a><nav><a href="/mexico/"><img class=flag src="https://flagcdn.com/w40/mx.png" alt="" width=24 height=18> México</a></nav></div></header>
 {hero_html}<main class=wrap>{cuerpo}</main>
 <footer><div class=wrap><b>{esc(SITIO['nombre'])}</b> · Precios publicados por cada gasolinera ante la Comisión Nacional de Energía (CNE) de México.
@@ -455,6 +458,8 @@ def generar(max_ciudades=None):
     host = SITIO["url"].split("//")[-1].split("/")[0]
     if host and not host.endswith(("github.io", "example.com")):
         escribir("CNAME", host)  # dominio propio en GitHub Pages
+    if ADS:
+        escribir("ads.txt", f"google.com, {ADS.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
     escribir("panel/", open(os.path.join(BASE, "panel.html"), encoding="utf-8").read())
     escribir("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /panel/\nSitemap: {SITIO['url']}/sitemap.xml\n")
     sin = sum(1 for e in estaciones if not e["ciudad"])

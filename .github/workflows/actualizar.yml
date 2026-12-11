@@ -29,6 +29,7 @@ jobs:
         env:
           SITIO_URL: ${{ vars.SITIO_URL }}
           GOATCOUNTER: ${{ vars.GOATCOUNTER }}
+          ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
       - name: Estadísticas de visitas para el panel
         run: python stats.py
         env:
