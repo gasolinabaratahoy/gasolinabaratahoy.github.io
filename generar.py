@@ -222,7 +222,7 @@ def pagina(titulo_, desc, ruta, hero_html, cuerpo, extra_head="", jsonld=None):
     ld = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)
     return f"""<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(titulo_)}</title>
-<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#0b1f33">
+<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#0b1f33"><meta name="google-site-verification" content="VyffTCe951gEJ6sTU4wX0L2MLRdyNunCTXKMAERc4rQ">
 <meta property="og:title" content="{esc(titulo_)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,{LOGO.replace('"', "'").replace('#', '%23')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
