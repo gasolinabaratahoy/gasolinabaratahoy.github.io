@@ -1,0 +1,4 @@
+sitio/
+datos/*.xml
+__pycache__/
+.claude/

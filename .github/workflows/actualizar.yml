@@ -1,0 +1,48 @@
+name: Actualizar web
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # cada día a las 6:00 de la mañana en México
+  workflow_dispatch:        # botón «Run workflow» para lanzarlo a mano
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar precios y generar la web
+        run: python generar.py --descargar
+        env:
+          SITIO_URL: ${{ vars.SITIO_URL }}
+      - name: Probar fuentes de otros países (informativo)
+        continue-on-error: true
+        run: |
+          curl -s -m 60 -o /dev/null -w "España %{http_code}\n" https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/ || true
+          curl -s -m 60 -o /dev/null -w "Argentina %{http_code}\n" http://datos.energia.gob.ar/dataset/1c181390-5045-475e-94dc-410429be4b17 || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
